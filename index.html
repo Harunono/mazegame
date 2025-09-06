@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <title>Maze Run</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Maze Run</h1>
+    <button id="installBtn" class="btn small" hidden>インストール</button>
+  </header>
+
+  <main class="app-main">
+    <div id="hud">
+      <div>レベル: <span id="level">1</span></div>
+      <div>タイム: <span id="time">00:00.0</span></div>
+      <div>ベスト: <span id="best">--:--.-</span></div>
+    </div>
+    <canvas id="game" width="360" height="540" aria-label="迷路ゲームキャンバス"></canvas>
+    <div class="controls">
+      <button id="btnUp" class="btn">↑</button>
+      <div class="row">
+        <button id="btnLeft" class="btn">←</button>
+        <button id="btnDown" class="btn">↓</button>
+        <button id="btnRight" class="btn">→</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button id="btnRestart" class="btn">リスタート</button>
+      <button id="btnNext" class="btn">次のレベル</button>
+      <button id="btnShare" class="btn">シェア</button>
+      <button id="btnVibrate" class="btn">バイブ: <span id="vibState">ON</span></button>
+      <button id="btnTheme" class="btn">テーマ</button>
+    </div>
+    <p class="hint">スワイプまたは矢印ボタンで移動。ホーム画面に追加すればオフラインでも遊べます。</p>
+  </main>
+
+  <footer class="app-footer">
+    <span>© 2025 Maze Run • Made for iPhone • PWA</span>
+  </footer>
+
+  <script src="./app.js"></script>
+  <script>
+    // PWA install prompt
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.hidden = false;
+    });
+    installBtn?.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.hidden = true;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
+</body>
+</html>
